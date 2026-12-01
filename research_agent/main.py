@@ -7,9 +7,7 @@
                     Compare plan -> execute vs pure ReAct on the same task
 3. multi agent - create a researcher (search, wiki tools), and coding agent (file crud, coding tools). 
                 Build an orchestrator that routes tasks to right subagent.
-4. web browing - add fetch_webpage(url) tool, agent can now follow links, what new failure modes appear?
-
-
+4. web browsing - add fetch_webpage(url) tool, agent can now follow links, what new failure modes appear?
 '''
 
 from dotenv import load_dotenv
@@ -19,12 +17,14 @@ import json
 import time
 from openai import OpenAI, BadRequestError
 
+# from system_prompt import system_prompt_wo_planning as system_prompt
 from system_prompt import system_prompt
 
 
 
 API_KEY = os.getenv('OPEN_ROUTER_API_KEY')
-MODEL = 'openrouter/free'
+# MODEL = 'openrouter/free'
+MODEL = 'openai/gpt-oss-20b'
 
 
 from tool_utils import execute_tool, system_tool_definitions
@@ -107,17 +107,15 @@ def main():
                 tool_calls.append(item)
 
             if item.type == 'reasoning':
-                print('planning step SUMMARY:')
-                for summary in item.summary:
-                    print(summary)
-                print('#planning end')
+                print(item.content[0].text)
 
-        if not tool_calls:
-            print(f'no tool calls, final response: {response.output_text}')
+        if response.status == 'completed' and len(tool_calls) == 0:
+            print(f'Response is complete, final response: {response.output_text}')
             return response.output_text
         tool_op = []
         print(f'len tool calls: {len(tool_calls)}')
         for tool in tool_calls:
+            print(f'tool: {tool.name}')
             args = json.loads(tool.arguments)
             tool_result = None
             start = time.perf_counter()
@@ -157,7 +155,3 @@ def main():
 
 
 main()
-
-
-
-# Response(id='gen-1795519442-0eCTs86EC8Uj0Bbym0PJ', access_programs=None, created_at=1795519442.0, error=None, incomplete_details=IncompleteDetails(reason='max_output_tokens'), instructions=None, metadata={}, model='google/gemma-4-26b-a4b-it:free', object='response', output=[ResponseOutputMessage(id='msg_tmp_dr1mzz90om', content=[ResponseOutputText(annotations=[], text='# Mastering the Claude Certified AI Associate (CCA-F) Certification: A Guide to Success\n\nAs Artificial Intelligence becomes deeply integrated into professional workflows, specialized certifications are becoming the gold standard for demonstrating competence. The **Claude Certified AI Associate (CCA-F)** is a premier credential designed to validate an individual\'s ability to interact effectively with Anthropic’s Claude models, demonstrating mastery in prompt engineering, model behavior, and ethical AI implementation.\n\nIf you are looking to level up your career by earning this certification, follow this strategic roadmap.\n\n---\n\n## 1. Understand the Core Pillars\nThe CCA-F exam is not just about "chatting" with an AI; it tests your technical understanding of how Large Language', type='output_text', logprobs=[])], role='assistant', status='completed', type='message', phase=None)], parallel_tool_calls=True, temperature=1.0, tool_choice='auto', tools=[FunctionTool(name='web_search', parameters={'type': 'object', 'properties': {'query': {'type': 'string', 'description': 'web search query'}}, 'required': ['query'], 'additionalProperties': False}, strict=True, type='function', allowed_callers=None, async_=None, defer_loading=None, description='search the web for information', output_schema=None)], top_p=1.0, background=False, completed_at=1795519446.0, messages=None, image=None, input_transformations=None, max_output_tokens=150, max_tool_calls=None, moderation=None, previous_response_id=None, prompt=None, prompt_cache_diagnostics=None, prompt_cache_key=None, prompt_cache_options=None, prompt_cache_retention=None, reasoning=Reasoning(context=None, effort='none', generate_summary=None, mode=None, summary=None), safety_identifier=None, service_tier='default', status='incomplete', text=ResponseTextConfig(format=ResponseFormatText(type='text'), verbosity=None), tool_usage=None, top_logprobs=0, truncation='disabled', usage=ResponseUsage(input_tokens=151, input_tokens_details=InputTokensDetails(cache_write_tokens=0, cached_tokens=0, cache_write_tokens_details=None), output_tokens=146, output_tokens_details=OutputTokensDetails(reasoning_tokens=0), total_tokens=297, cost=0, is_byok=False, cost_details={'upstream_inference_cost': 0, 'upstream_inference_input_cost': 0, 'upstream_inference_output_cost': 0}), user=None, presence_penalty=0, frequency_penalty=0, store=False)

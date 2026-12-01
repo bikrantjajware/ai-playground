@@ -4,26 +4,10 @@ load_dotenv()
 from enum import Enum
 from exa_py import Exa
 
-
-
 class ToolStatus(str, Enum):
   NO_RESPONSE = 'no_response'
 
 
-
-  # prompt = '''
-  #         Context:
-  #       - Integration: Exa API
-  #       - Use case: Web search tool
-
-  #       Run `npx skills use "https://github.com/exa-labs/agent-skills" --skill "build-with-exa"` and follow the generated skill instructions now. Read its complete output, redirecting it to a temporary file first if necessary. Resolve relative paths from the supporting-files directory it provides.
-
-  #       The build-with-exa skill is the canonical source of truth for the Exa API. Consult it for API usage and follow its guidance rather than guessing or relying on memory. Use the context above about what I'm building to choose which Exa endpoints and options fit best. If my app gives an LLM web search as a tool, also follow the skill's guidance on what to add to that LLM's system prompt.
-
-  #       Set up my `EXA_API_KEY` using the secret or environment-variable mechanism for my coding tool.
-
-  #       Start by reading and following the skill instructions, then help me implement this in my project.
-  #       '''
 def search(query: str) -> str:
   exa = Exa()
   result = exa.search(
@@ -31,7 +15,6 @@ def search(query: str) -> str:
     type='auto',
     contents={"highlights": True},
   )
-  print(f'len: {len(result.results)}')
   if result.results:
      i = 0
      title = result.results[i].title 
@@ -40,5 +23,3 @@ def search(query: str) -> str:
   return ToolStatus.NO_RESPONSE
 
 
-
-# print(search('whats capital of india?'))
