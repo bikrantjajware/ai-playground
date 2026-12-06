@@ -1,8 +1,5 @@
-from enum import Enum
-
-
-def invoke_tool(tool_name, kwargs):
-    pass
+from agents.research_agent.agent import research_agent
+from agents.developer_agent.agent import developer_agent
 
 
 main_tool_definitions = [
@@ -54,3 +51,31 @@ main_tool_definitions = [
         }
     }
 ]
+
+
+
+def invoke_researcher(query: str):
+    try:
+        return research_agent(query)
+    except Exception as e:
+        return { 'error': e }
+
+def invoke_developer(query: str):
+    try:
+        return developer_agent(query)
+    except Exception as e:
+        return { 'error': e }
+
+
+
+tool_map = {
+    'invoke_researcher': invoke_researcher,
+    'invoke_developer': developer_agent,
+}
+
+def execute_tool(tool_name, tool_args):
+    tool = tool_map[tool_name]
+    if not tool:
+        raise Exception('tool not found')
+
+    return tool(**tool_args)

@@ -3,4 +3,9 @@
 .venv
 resources/*
 research_agent/__pycache__/*
-rnd_milti_agent/__pycache__/*
+*/__pycache__/
+rnd_multi_agent/agents/research_agent/__pycache__/*
+rnd_multi_agent/agents/__pycache__/*
+rnd_multi_agent/shared/__pycache__/*
+rnd_multi_agent/agents/main_agent/__pycache__/*
+rnd_multi_agent/agents/developer_agent/__pycache__/*

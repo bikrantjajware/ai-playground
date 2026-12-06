@@ -1,8 +1,10 @@
 import subprocess
-from utils import search, ToolStatus
+from shared.utils import ToolStatus
 from pathlib import Path
 from datetime import datetime
 from zoneinfo import ZoneInfo
+from shared.utils import fetch_webpage, search
+
 
 system_tool_definitions = [
     {
@@ -20,7 +22,25 @@ system_tool_definitions = [
             'required': ['query'],
             'additionalProperties': False
         },
-        'strict': True
+        'strict': True,
+        'eligible_agents': ['researcher']
+    },
+    {
+        'type': 'function',
+        'name': 'fetch_webpage',
+        'description': 'fetch webpage as html given a page url',
+        'parameters': {
+            'type': 'object',
+            'properties':{
+                'url': {
+                    'type': 'string'
+                }
+            },
+            'required': ['url'],
+            'additionalProperties': False
+        },
+        'strict': True,
+        'eligible_agents': ['researcher']
     },
     {
         "type": "function",
@@ -35,7 +55,8 @@ system_tool_definitions = [
             "required": ["file_path", "content"],
             "additionalProperties": False
         },
-        "strict": True
+        "strict": True,
+        'eligible_agents': ['researcher', 'developer']
     },
     {
         "type": "function",
@@ -49,7 +70,8 @@ system_tool_definitions = [
             "required": ["file_path"],
             "additionalProperties": False
         },
-        "strict": True
+        "strict": True,
+        'eligible_agents': ['researcher', 'developer']
     },
     {
         'type': 'function',
@@ -66,7 +88,8 @@ system_tool_definitions = [
             'additionalProperties': False,
             'required': ['path']
         },
-        'strict': True
+        'strict': True,
+        'eligible_agents': ['researcher', 'developer']
     },
     {
         'type': 'function',
@@ -76,9 +99,15 @@ system_tool_definitions = [
             'type': 'object',
             'properties': {},
             'additionalProperties': False
-        }
+        },
+        'strict': True,
+        'eligible_agents': ['researcher', 'developer']
     }
 ]
+
+
+
+
 
 
 def web_search(query):
@@ -87,6 +116,7 @@ def web_search(query):
     except Exception as e:
         print(f'search = {query}, failed with err: {e}')
         return ToolStatus.NO_RESPONSE
+
 
 
 def create_file(file_path, content):
@@ -122,7 +152,8 @@ tools_dict = {
     'create_file': create_file,
     'list_directory': list_directory,
     'read_file': read_file,
-    'get_current_date': get_current_date
+    'get_current_date': get_current_date,
+    'fetch_webpage': fetch_webpage
 }
 
 

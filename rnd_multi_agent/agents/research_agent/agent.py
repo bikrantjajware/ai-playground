@@ -5,63 +5,36 @@ import json
 import time
 from openai import OpenAI, BadRequestError
 
-from system_prompt import system_prompt
-from tool_utils import execute_tool, system_tool_definitions
-from utils import add_assistant_message, add_user_message
+from agents.research_agent.system_prompt import system_prompt
+from shared.tool_utils import execute_tool, system_tool_definitions
+from shared.utils import add_user_message
 
 
 
 API_KEY = os.getenv('OPEN_ROUTER_API_KEY')
 # MODEL = 'openrouter/free'
 REASONING_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free'
-SPEED_MODEL = 'nvidia/nemotron-3.5-lightning:free'
+# SPEED_MODEL = 'nvidia/nemotron-3.5-lightning:free'
+
+client = OpenAI(
+    base_url='https://openrouter.ai/api/v1/', 
+    api_key=API_KEY
+    )
 
 
-
-
-
-'''
-1 main agent, spawns 2 agents: researcher and developer
-main agent creates
-    > researcher will plan the steps to research input topic, visit multiple links on web find resources and insights. 
-    > Generate a final report and return the path to main agent.
-developer agent will receive path from main agent for generated report then create a concise file (pdf, doc,, py) as asked by main agent.
-
-tools reqd
-web_search
-create_file
-list files in a directory
-compile/exec python file
-
-'''
-def main():
-    user_query = '''
-    write a short article, on how to clear Claude CCA-F certification and save the article as well formatted .md in ./resources/ path 
-    with file name claude_ccaf_guideline_<current_date>_<count>.md, where current date is date string, 
-    and count is int start with 0 and if file already exists for same date increase the last count
-    '''
-
-    
-    
-    client = OpenAI(
-        base_url='https://openrouter.ai/api/v1/', 
-        api_key=API_KEY
-        )
+def research_agent(query: str):
     
     
     messages = [
         {
             'role': 'system',
              'content': system_prompt,
-        },
-        {
-            'role': 'user',
-             'content': user_query,
-        },
+        }
     ]
+    add_user_message(messages, query)
     MAX_ITER = 10
     final_response = ''
-
+    print(f'Starting researcher agent loop')
     for i in range(MAX_ITER):
         print(f'running itr: {i}')
 
@@ -69,7 +42,7 @@ def main():
             response = client.responses.create(
                     model=REASONING_MODEL,
                     input=messages,
-                    tools=system_tool_definitions,
+                    tools=[ tool for tool in system_tool_definitions if 'researcher' in tool['eligible_agents'] ],
                     reasoning={ 'summary': 'auto' }
                     # max_output_tokens=150
                     )
@@ -90,6 +63,8 @@ def main():
         if response.status == 'completed' and len(tool_calls) == 0:
             print(f'Response is complete, final response: {response.output_text}')
             return response.output_text
+        final_response = response.output_text
+
         tool_op = []
         print(f'len tool calls: {len(tool_calls)}')
         for tool in tool_calls:
@@ -124,12 +99,3 @@ def main():
     print(final_response)
     return final_response
     # print(response.output_text)
-    
-    
-
-
-
-
-
-
-main()

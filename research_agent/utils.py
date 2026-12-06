@@ -7,19 +7,42 @@ from exa_py import Exa
 class ToolStatus(str, Enum):
   NO_RESPONSE = 'no_response'
 
+exa = Exa()
 
-def search(query: str) -> str:
-  exa = Exa()
-  result = exa.search(
+
+def search(query: str, max_results: int = 5) -> str:
+
+  response = exa.search(
     query,
+    num_results=max_results,
     type='auto',
+    include_text=True,
+    highlights=True,
     contents={"highlights": True},
   )
-  if result.results:
-     i = 0
-     title = result.results[i].title 
-     highlights = result.results[i].highlights 
-     return f'{title} \n {highlights}'
-  return ToolStatus.NO_RESPONSE
+  return [ {
+    'title': result.title,
+    'url': result.url,
+    'published_date': result.published_date,
+    'snipper': result.text[:1000] if result.text else None,
+    'highlights': result.highlights
+  } for result in response.results ]
+  
+
+
+def fetch_webpage(url: str):
+  '''
+  fetch and extract contents of a webpage
+  '''
+  response = exa.get_contents(url=url, text=True)
+  if not response.results:
+    return {"error": "Unable to fetch webpage"}
+
+  result = response.results[0]
+  return {
+    'title': result.title,
+    'url': result.url,
+    'content': result.text
+  }
 
 
