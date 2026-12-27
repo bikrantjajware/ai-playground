@@ -28,7 +28,7 @@ You do not perform research or create artifacts yourself. You coordinate special
 
 All agents use the following shared directory:
 
-../../resources/
+/Users/bikrant/projects/ai/ai_agent_playground/resources/
 
 File naming conventions:
 

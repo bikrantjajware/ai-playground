@@ -22,16 +22,14 @@ client = OpenAI(
     )
 
 
-def developer_agent(query: str):
-    
-    
+def developer_agent(prompt: str, input_path:str, output_path:str):
     messages = [
         {
             'role': 'system',
              'content': system_prompt,
         }
     ]
-    add_user_message(messages, query)
+    add_user_message(messages, prompt)
     MAX_ITER = 10
     final_response = ''
     print(f'Starting researcher agent loop')

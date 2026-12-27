@@ -27,13 +27,10 @@ def add_assistant_message(messages, prompt):
 
 
 def search(query: str, max_results: int = 5) -> str:
-
   response = exa.search(
     query,
     num_results=max_results,
     type='auto',
-    include_text=True,
-    highlights=True,
     contents={"highlights": True},
   )
   return [ {
@@ -50,7 +47,7 @@ def fetch_webpage(url: str):
   '''
   fetch and extract contents of a webpage
   '''
-  response = exa.get_contents(url=url, text=True)
+  response = exa.get_contents([url], text=True)
   if not response.results:
     return {"error": "Unable to fetch webpage"}
 

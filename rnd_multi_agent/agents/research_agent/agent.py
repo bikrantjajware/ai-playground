@@ -5,7 +5,7 @@ import json
 import time
 from openai import OpenAI, BadRequestError
 
-from agents.research_agent.system_prompt import system_prompt
+from agents.research_agent.system_prompt import system_prompt_template
 from shared.tool_utils import execute_tool, system_tool_definitions
 from shared.utils import add_user_message
 
@@ -13,8 +13,8 @@ from shared.utils import add_user_message
 
 API_KEY = os.getenv('OPEN_ROUTER_API_KEY')
 # MODEL = 'openrouter/free'
-REASONING_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free'
-# SPEED_MODEL = 'nvidia/nemotron-3.5-lightning:free'
+# REASONING_MODEL = 'nvidia/nemotron-3-ultra-550b-a55b:free'
+SPEED_MODEL = 'nvidia/nemotron-3.5-lightning:free'
 
 client = OpenAI(
     base_url='https://openrouter.ai/api/v1/', 
@@ -22,16 +22,16 @@ client = OpenAI(
     )
 
 
-def research_agent(query: str):
-    
-    
+def research_agent(prompt: str, output_path:str):
+    print('running research agent')
+    system_prompt = system_prompt_template.replace(':output_path:', output_path)
     messages = [
         {
             'role': 'system',
              'content': system_prompt,
         }
     ]
-    add_user_message(messages, query)
+    add_user_message(messages, prompt)
     MAX_ITER = 10
     final_response = ''
     print(f'Starting researcher agent loop')
@@ -40,7 +40,7 @@ def research_agent(query: str):
 
         try:
             response = client.responses.create(
-                    model=REASONING_MODEL,
+                    model=SPEED_MODEL,
                     input=messages,
                     tools=[ tool for tool in system_tool_definitions if 'researcher' in tool['eligible_agents'] ],
                     reasoning={ 'summary': 'auto' }

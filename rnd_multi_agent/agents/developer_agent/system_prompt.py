@@ -51,7 +51,7 @@ For code:
 
 All generated artifacts must be saved under:
 
-../../resources/
+/Users/bikrant/projects/ai/ai_agent_playground/resources/
 
 Use this filename format:
 
@@ -70,7 +70,7 @@ Naming rules:
 
 Example:
 
-../../resources/artifact_claude_ccaf_2026-12-06_0.md
+/Users/bikrant/projects/ai/ai_agent_playground/resources/artifact_claude_ccaf_2026-12-06_0.md
 
 ### Step 5: Create and Validate
 
@@ -88,7 +88,7 @@ Return a structured result:
     "status": "success | failed | partial",
     "result": "Brief description of work completed",
     "artifacts": [
-        "../../resources/artifact_claude_ccaf_2026-12-06_0.md"
+        "/Users/bikrant/projects/ai/ai_agent_playground/resources/artifact_claude_ccaf_2026-12-06_0.md"
     ],
     "errors": []
 }

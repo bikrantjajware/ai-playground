@@ -54,15 +54,15 @@ main_tool_definitions = [
 
 
 
-def invoke_researcher(query: str):
+def invoke_researcher(prompt: str, output_path:str):
     try:
-        return research_agent(query)
+        return research_agent(prompt, output_path)
     except Exception as e:
         return { 'error': e }
 
-def invoke_developer(query: str):
+def invoke_developer(prompt: str, input_path: str, output_path: str):
     try:
-        return developer_agent(query)
+        return developer_agent(prompt, input_path, output_path)
     except Exception as e:
         return { 'error': e }
 

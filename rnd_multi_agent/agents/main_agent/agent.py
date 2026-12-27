@@ -24,10 +24,6 @@ client = OpenAI(
 
 def main_agent(query):
 
-    
-    
-    
-    
     messages = [
         {
             'role': 'system',
@@ -40,13 +36,12 @@ def main_agent(query):
     ]
     MAX_ITER = 20
     final_response = ''
-
     for i in range(MAX_ITER):
         print(f'running itr: {i}')
 
         try:
             response = client.responses.create(
-                    model=REASONING_MODEL,
+                    model=SPEED_MODEL,
                     input=messages,
                     tools=main_tool_definitions,
                     reasoning={ 'summary': 'auto' }
@@ -76,11 +71,12 @@ def main_agent(query):
             args = json.loads(tool.arguments)
             tool_result = None
             start = time.perf_counter()
+            status = None
             try:
                 tool_result = execute_tool(tool.name, args)
                 status = 'success'
             except Exception as e:
-                tool_result = { 'error': str(e) }
+                tool_result = { 'status': False, 'error': str(e) }
                 status = 'failed'
 
             print({
