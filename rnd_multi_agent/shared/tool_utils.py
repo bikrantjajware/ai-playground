@@ -1,4 +1,5 @@
 import subprocess
+import sys
 from shared.utils import ToolStatus
 from pathlib import Path
 from datetime import datetime
@@ -134,13 +135,28 @@ system_tool_definitions = [
         },
         'strict': True,
         'eligible_agents': ['developer']
+    },
+    {
+        'type': 'function',
+        'name': 'execute_python_file',
+        'description': 'Use to execute a python file, to check runtime errors and fix file',
+        'parameters':{
+            'type': 'object',
+            'properties':{
+                'file_path': { 'type': 'string', 'description': 'path of file to be executed' },
+            },
+            'required': ['file_path'],
+            'additionalProperties': False,
+        },
+        'strict': True,
+        'eligible_agents': ['developer']
     }
 ]
 
 
 def edit_file(file_path: str, old_string: str, new_string: str):
     path = Path(file_path)
-    if not path.exists():
+    if not path.is_file():
         return {"success": False, "error": "File not found"}
 
     content = path.read_text(encoding="utf-8")
@@ -160,7 +176,7 @@ def edit_file(file_path: str, old_string: str, new_string: str):
 def compile_python_file(file_path:str):
     path = Path(file_path)
     
-    if not path.exists():
+    if not path.is_file():
         return {"success": False, "error": "File not found"}
 
     try:
@@ -173,7 +189,32 @@ def compile_python_file(file_path:str):
             'error': str(e),
             'line': e.lineno
         }
+
+def execute_python_file(file_path:str):
+    path = Path(file_path)
     
+    if not path.is_file():
+        return {"success": False, "error": "File not found"}
+
+    try:
+        result = subprocess.run(
+            [sys.executable, str(path)],
+            capture_output=True,
+            text=True,
+            timeout=10
+            )
+        return {
+            'success': result.returncode == 0,
+            'stdout': result.stdout,
+            'stderr': result.stderr,
+            'return_code': result.returncode
+        }
+    except subprocess.TimeoutExpired:
+        return { 'success': False, 'stdout': 'Execution timed out' }
+    
+    except Exception as e:
+        return { 'success': False, 'stdout': str(e) }
+
 
 def web_search(query):
     try:
@@ -217,7 +258,10 @@ tools_dict = {
     'list_directory': list_directory,
     'read_file': read_file,
     'get_current_date': get_current_date,
-    'fetch_webpage': fetch_webpage
+    'fetch_webpage': fetch_webpage,
+    'execute_python_file': execute_python_file,
+    'compile_python_file': compile_python_file,
+    'edit_file': edit_file
 }
 
 
